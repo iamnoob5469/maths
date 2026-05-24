@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Math Survey - Pranzal Pokhrel</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+/* ═══════════════════════════════════════════════
+   GLASSMORPHISM THEME — Full System
+   Background: deep violet-indigo space
+   Glass: frosted layers with prismatic borders
+   Accent: electric violet + rose + cyan
+═══════════════════════════════════════════════ */
+:root {
+  /* Core palette */
+  --bg-deep: #07050f;
+  --bg-mid:  #0d0a1f;
+ 
+  /* Glass surfaces */
+  --glass:          rgba(255,255,255,0.055);
+  --glass-hover:    rgba(255,255,255,0.10);
+  --glass-strong:   rgba(255,255,255,0.08);
+  --glass-border:   rgba(180,160,255,0.18);
+  --glass-border-hover: rgba(167,139,250,0.70);
+ 
+  /* Typography */
+  --text:  #eee8ff;
+  --muted: rgba(220,210,255,0.48);
+ 
+  /* Brand accents */
+  --accent:  #a78bfa;   /* violet */
+  --accent2: #f472b6;   /* rose */
+  --cyan:    #67e8f9;   /* cyan */
+  --gold:    #fbbf24;   /* amber */
+  --teal:    #34d399;   /* emerald */
+  --coral:   #fb7185;   /* rose-red */
+  --green:   #4ade80;   /* green */
+  --blue:    #60a5fa;   /* blue */
+ 
+  --font: 'Outfit', sans-serif;
+  --mono: 'Fira Code', monospace;
+ 
+  /* Glow colours */
+  --glow-v: rgba(167,139,250,0.15);
+  --glow-r: rgba(244,114,182,0.12);
+  --glow-c: rgba(103,232,249,0.10);
+}
+ 
+/* ─── Reset ─── */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+ 
+/* ─── Body & Background ─── */
+body {
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: none;
+}
+ 
+/* Animated aurora background blobs */
+body::before, body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+  animation: aurora 18s ease-in-out infinite alternate;
+}
+body::before {
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(109,40,217,0.35) 0%, transparent 70%);
+  top: -200px; left: -150px;
+}
+body::after {
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(236,72,153,0.25) 0%, transparent 70%);
+  bottom: -150px; right: -100px;
+  animation-delay: -9s;
+}
+@keyframes aurora {
+  0%   { transform: translate(0,0) scale(1); }
+  33%  { transform: translate(60px,80px) scale(1.12); }
+  66%  { transform: translate(-40px,40px) scale(0.92); }
+  100% { transform: translate(30px,-60px) scale(1.06); }
+}
+ 
+/* Third aurora blob via #stars repurposed */
+#stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+/* Stars */
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  animation: twinkle var(--dur,3s) ease-in-out infinite var(--delay,0s);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: var(--lo, .1); }
+  50%       { opacity: var(--hi, .6); }
+}
+ 
+/* ─── Custom Cursor ─── */
+#cursor {
+  position: fixed; width: 10px; height: 10px;
+  background: var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: background .2s;
+  box-shadow: 0 0 12px var(--accent), 0 0 24px rgba(167,139,250,0.5);
+}
+#cursor-ring {
+  position: fixed; width: 36px; height: 36px;
+  border: 1.5px solid rgba(167,139,250,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: width .2s, height .2s, border-color .2s;
+  backdrop-filter: blur(2px);
+}
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring,
+body:has(.glass-card:hover) #cursor-ring { width:56px; height:56px; border-color:var(--accent); }
+ 
+#mouse-glow {
+  position: fixed; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(139,92,246,0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%,-50%);
+  transition: transform .08s linear;
+}
+ 
+/* ─── Nav ─── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:100;
+  background: rgba(7,5,15,0.70);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-bottom: 1px solid rgba(167,139,250,0.20);
+  height: 58px;
+  padding: 0 2rem;
+  display: flex; align-items:center; justify-content:space-between;
+}
+.nav-logo {
+  font-size: 13px; font-weight: 700; letter-spacing:.12em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.nav-links { display:flex; gap:2px; }
+.nav-btn {
+  background: none; border: none;
+  color: var(--muted); font-family:var(--font); font-size:12px;
+  padding: 6px 13px; border-radius: 8px; cursor:none;
+  transition: all .2s; letter-spacing:.02em; font-weight:500;
+}
+.nav-btn:hover, .nav-btn.active {
+  background: rgba(167,139,250,0.12);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px rgba(167,139,250,0.25);
+}
+ 
+/* ─── Floating background shapes ─── */
+#float-shapes {
+  position: fixed; inset: 0;
+  z-index: 0; pointer-events: none; overflow: hidden;
+}
+.fshape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(0px);
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+ 
+/* 10 individually named animations so nothing relies on CSS vars for opacity */
+.fs1  { animation-name: fs1-move;  }
+.fs2  { animation-name: fs2-move;  }
+.fs3  { animation-name: fs3-move;  }
+.fs4  { animation-name: fs4-move;  }
+.fs5  { animation-name: fs5-move;  }
+.fs6  { animation-name: fs6-move;  }
+.fs7  { animation-name: fs7-move;  }
+.fs8  { animation-name: fs8-move;  }
+.fs9  { animation-name: fs9-move;  }
+.fs10 { animation-name: fs10-move; }
+ 
+@keyframes fs1-move  { 0%{transform:translate(0,0) rotate(0deg)}   100%{transform:translate(70px,-80px) rotate(120deg)} }
+@keyframes fs2-move  { 0%{transform:translate(0,0) rotate(0deg)}   100%{transform:translate(-60px,90px) rotate(-100deg)} }
+@keyframes fs3-move  { 0%{transform:translate(0,0) scale(1)}       100%{transform:translate(80px,60px) scale(1.3) rotate(90deg)} }
+@keyframes fs4-move  { 0%{transform:translate(0,0) rotate(0deg)}   100%{transform:translate(-90px,-60px) rotate(150deg)} }
+@keyframes fs5-move  { 0%{transform:translate(0,0) scale(1)}       100%{transform:translate(60px,80px) scale(0.75) rotate(-80deg)} }
+@keyframes fs6-move  { 0%{transform:translate(0,0)}                100%{transform:translate(-70px,70px) rotate(200deg)} }
+@keyframes fs7-move  { 0%{transform:translate(0,0) scale(1)}       100%{transform:translate(90px,-70px) scale(1.2)} }
+@keyframes fs8-move  { 0%{transform:translate(0,0)}                100%{transform:translate(-50px,-90px) rotate(-130deg)} }
+@keyframes fs9-move  { 0%{transform:translate(0,0) scale(1)}       100%{transform:translate(75px,55px) scale(1.25) rotate(110deg)} }
+@keyframes fs10-move { 0%{transform:translate(0,0)}                100%{transform:translate(-80px,60px) rotate(-160deg)} }
+ 
+/* ─── Slide entrance transitions ─── */
+.slide-enter .inner > * {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+}
+.slide-enter.is-visible .inner > * { opacity:1; transform:translateY(0); }
+.slide-enter.is-visible .inner > *:nth-child(1)  { transition-delay:.00s; }
+.slide-enter.is-visible .inner > *:nth-child(2)  { transition-delay:.09s; }
+.slide-enter.is-visible .inner > *:nth-child(3)  { transition-delay:.18s; }
+.slide-enter.is-visible .inner > *:nth-child(4)  { transition-delay:.27s; }
+.slide-enter.is-visible .inner > *:nth-child(5)  { transition-delay:.36s; }
+.slide-enter.is-visible .inner > *:nth-child(6)  { transition-delay:.45s; }
+.slide-enter.is-visible .inner > *:nth-child(7)  { transition-delay:.54s; }
+.slide-enter.is-visible .inner > *:nth-child(8)  { transition-delay:.63s; }
+.slide-enter.is-visible .inner > *:nth-child(9)  { transition-delay:.72s; }
+.slide-enter.is-visible .inner > *:nth-child(10) { transition-delay:.81s; }
+ 
+/* ─── Percentage counter ─── */
+.pct-counter { display:inline-block; font-variant-numeric:tabular-nums; }
+ 
+/* ─── Slides ─── */
+.slide {
+  min-height: 100vh;
+  padding: 90px 2rem 64px;
+  display: flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  position: relative; z-index:1;
+}
+.inner { width:100%; max-width:900px; }
+ 
+/* ─── GLASS CARD — The star of the show ─── */
+.glass-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  padding: 28px;
+  transition: all .35s cubic-bezier(.23,1,.32,1);
+  position: relative; overflow: hidden;
+  cursor: none;
+  box-shadow:
+    0 4px 24px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.10),
+    inset 0 -1px 0 rgba(0,0,0,0.20);
+}
+/* Shimmer top-edge highlight */
+.glass-card::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
+  border-radius: 50%;
+}
+/* Mouse-follow inner glow */
+.glass-card::before {
+  content: '';
+  position: absolute; inset:0;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%),
+    rgba(167,139,250,0.10) 0%, transparent 55%);
+  opacity: 0; transition: opacity .35s;
+  pointer-events: none; border-radius: inherit;
+}
+.glass-card:hover {
+  background: var(--glass-hover);
+  border-color: var(--glass-border-hover);
+  transform: translateY(-3px);
+  box-shadow:
+    0 12px 48px rgba(109,40,217,0.22),
+    0 0 0 1px rgba(167,139,250,0.18),
+    inset 0 1px 0 rgba(255,255,255,0.15),
+    inset 0 -1px 0 rgba(0,0,0,0.15);
+}
+.glass-card:hover::before { opacity:1; }
+ 
+/* Colour variant hovers */
+.glass-card.gold:hover { border-color:rgba(251,191,36,.5); box-shadow:0 12px 48px rgba(251,191,36,.15),inset 0 1px 0 rgba(255,255,255,.12); }
+.glass-card.gold:hover::before { background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(251,191,36,.10) 0%,transparent 55%); }
+.glass-card.teal:hover { border-color:rgba(52,211,153,.5); box-shadow:0 12px 48px rgba(52,211,153,.15),inset 0 1px 0 rgba(255,255,255,.12); }
+.glass-card.teal:hover::before { background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(52,211,153,.10) 0%,transparent 55%); }
+.glass-card.coral:hover { border-color:rgba(251,113,133,.5); box-shadow:0 12px 48px rgba(251,113,133,.15),inset 0 1px 0 rgba(255,255,255,.12); }
+.glass-card.coral:hover::before { background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(251,113,133,.10) 0%,transparent 55%); }
+.glass-card.green:hover { border-color:rgba(74,222,128,.5); box-shadow:0 12px 48px rgba(74,222,128,.15),inset 0 1px 0 rgba(255,255,255,.12); }
+ 
+/* ─── Tooltip ─── */
+.has-tip { position:relative; }
+.tip {
+  position:absolute; bottom:calc(100% + 10px); left:50%;
+  transform:translateX(-50%) translateY(6px);
+  background: rgba(13,10,31,0.95);
+  border: 1px solid rgba(167,139,250,0.45);
+  border-radius: 12px; padding:10px 14px;
+  font-size:12px; color:var(--text); line-height:1.6;
+  white-space:nowrap; opacity:0; pointer-events:none;
+  transition:all .2s; z-index:200;
+  backdrop-filter:blur(20px);
+  box-shadow: 0 8px 32px rgba(109,40,217,0.25);
+}
+.tip::after {
+  content:''; position:absolute; top:100%; left:50%;
+  transform:translateX(-50%);
+  border:5px solid transparent;
+  border-top-color: rgba(167,139,250,0.45);
+}
+.has-tip:hover .tip { opacity:1; transform:translateX(-50%) translateY(0); }
+ 
+/* ─── Section Tag ─── */
+.tag {
+  font-size:11px; font-weight:700; letter-spacing:.18em;
+  text-transform:uppercase; color:var(--accent);
+  margin-bottom:12px;
+  display:flex; align-items:center; gap:10px;
+}
+.tag::before {
+  content:''; width:20px; height:2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  display:inline-block; border-radius:2px;
+}
+ 
+/* ─── Slide backgrounds ─── */
+#s0 { background: radial-gradient(ellipse 90% 70% at 50% 40%, rgba(139,92,246,.12) 0%, transparent 70%); }
+ 
+/* ─── Hero ─── */
+.hero-school {
+  font-size:11px; letter-spacing:.22em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:20px;
+}
+.hero-title {
+  font-size:clamp(36px,6vw,68px); font-weight:800;
+  line-height:1.06; margin-bottom:18px; letter-spacing:-.02em;
+}
+.hero-title .hl {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--cyan) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.hero-desc { font-size:15px; color:var(--muted); margin-bottom:40px; max-width:560px; line-height:1.75; font-weight:300; }
+ 
+/* Chips */
+.chips { display:flex; gap:10px; flex-wrap:wrap; }
+.chip {
+  font-size:12px;
+  border: 1px solid rgba(167,139,250,0.22);
+  border-radius:100px; padding:7px 18px;
+  backdrop-filter:blur(16px);
+  background: rgba(139,92,246,0.08);
+  color:var(--muted); transition:all .25s; cursor:none;
+  font-weight:500;
+}
+.chip:hover {
+  border-color: var(--accent); color:var(--text);
+  background:rgba(139,92,246,0.16);
+  box-shadow: 0 0 16px rgba(139,92,246,0.2);
+}
+.chip strong { color:var(--text); font-weight:700; }
+ 
+.scroll-hint {
+  margin-top:52px; font-size:12px; color:var(--muted);
+  display:flex; align-items:center; gap:8px;
+  animation:bob 2s ease-in-out infinite;
+}
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(7px)} }
+ 
+/* ─── Grid ─── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+ 
+/* ─── Stats ─── */
+.stat-label { font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); margin-bottom:6px; font-weight:600; }
+.stat-val   { font-size:38px; font-weight:700; font-family:var(--mono); line-height:1; }
+.stat-note  { font-size:12px; color:var(--muted); margin-top:6px; }
+.count-num  { display:inline-block; transition:color .3s; }
+ 
+/* ─── Objective Items ─── */
+.obj-item {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:16px 20px;
+  background: rgba(139,92,246,0.06);
+  border: 1px solid rgba(167,139,250,0.15);
+  border-radius:16px;
+  font-size:14px; line-height:1.6;
+  transition:all .28s cubic-bezier(.23,1,.32,1);
+  cursor:none; position:relative; overflow:hidden; font-weight:400;
+}
+.obj-item::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+  border-radius:3px 0 0 3px;
+  transform:scaleY(0); transform-origin:center; transition:transform .28s;
+}
+.obj-item:hover {
+  border-color:rgba(167,139,250,0.50);
+  background:rgba(139,92,246,0.12);
+  transform:translateX(5px);
+  box-shadow: 0 4px 24px rgba(109,40,217,0.15);
+}
+.obj-item:hover::before { transform:scaleY(1); }
+.obj-n {
+  min-width:26px; height:26px; border-radius:8px;
+  background: rgba(139,92,246,.20);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:var(--accent); flex-shrink:0;
+  border: 1px solid rgba(167,139,250,0.25);
+}
+ 
+/* ─── Steps ─── */
+.step { display:flex; gap:18px; padding:18px 0; border-bottom:1px solid rgba(167,139,250,.10); }
+.step:last-child { border-bottom:none; }
+.step-dot {
+  width:32px; height:32px; border-radius:50%; flex-shrink:0;
+  background: rgba(139,92,246,.12);
+  border: 1px solid rgba(167,139,250,0.40);
+  display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:700; color:var(--accent);
+  transition:all .28s;
+}
+.step:hover .step-dot {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color:#fff; border-color:transparent;
+  box-shadow: 0 0 16px rgba(139,92,246,0.5);
+}
+.step-body { padding-top:5px; font-size:14px; line-height:1.65; color:var(--text); font-weight:400; }
+ 
+/* ─── Formula Boxes ─── */
+.formula-box {
+  background: rgba(139,92,246,.06);
+  border: 1px solid rgba(167,139,250,.18);
+  border-radius:16px; padding:20px 22px;
+  transition:all .32s; cursor:none; position:relative; overflow:hidden;
+  backdrop-filter: blur(12px);
+}
+.formula-box::after {
+  content:'';
+  position:absolute; top:0; left:15%; right:15%; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(167,139,250,0.4),transparent);
+}
+.formula-box:hover {
+  border-color:rgba(167,139,250,.55);
+  background:rgba(139,92,246,.12);
+  box-shadow: 0 8px 32px rgba(109,40,217,0.20);
+}
+.formula-box:hover .formula-reveal { max-height:80px; opacity:1; margin-top:10px; }
+.formula-tag { font-size:11px; text-transform:uppercase; letter-spacing:.13em; color:var(--accent); margin-bottom:10px; font-weight:700; }
+.formula-eq {
+  font-family:var(--mono); font-size:14px; color:var(--text);
+  background:rgba(139,92,246,.08);
+  border: 1px solid rgba(167,139,250,.12);
+  padding:9px 12px; border-radius:10px; margin-bottom:8px; line-height:1.6;
+}
+.formula-reveal { max-height:0; opacity:0; overflow:hidden; transition:all .35s ease; font-size:12px; color:var(--cyan); line-height:1.5; }
+.formula-hover-hint { font-size:11px; color:var(--muted); margin-top:8px; font-style:italic; }
+ 
+/* ─── Venn ─── */
+.venn-wrap { display:flex; flex-direction:column; align-items:center; gap:20px; }
+#venn-svg { width:100%; max-width:540px; display:block; }
+.venn-circle { transition:filter .3s,opacity .3s; }
+.venn-circle:hover { filter:brightness(1.25); cursor:none; }
+ 
+/* ─── Chart ─── */
+.chart-wrap { position:relative; width:100%; }
+ 
+/* ─── Calc Steps ─── */
+.calc-step {
+  background: rgba(139,92,246,0.06);
+  border: 1px solid rgba(167,139,250,0.15);
+  border-radius:16px; padding:22px 26px; margin-bottom:12px;
+  transition:all .32s; cursor:none; position:relative;
+  backdrop-filter: blur(12px);
+}
+.calc-step::after { content:'Hover to highlight'; position:absolute; right:16px; top:16px; font-size:10px; color:var(--muted); opacity:1; transition:opacity .2s; }
+.calc-step:hover::after { opacity:0; }
+.calc-step:hover {
+  border-color:rgba(167,139,250,.50);
+  background:rgba(139,92,246,.12);
+  box-shadow: 0 6px 36px rgba(109,40,217,.20);
+  transform: translateX(3px);
+}
+.calc-q { font-size:13px; font-weight:700; color:var(--accent); margin-bottom:12px; }
+.calc-body { font-family:var(--mono); font-size:14px; color:var(--text); line-height:1.9; }
+.calc-ans { margin-top:12px; font-size:13px; color:var(--green); border-top:1px solid rgba(167,139,250,.10); padding-top:12px; font-weight:600; }
+ 
+/* ─── Observations ─── */
+.obs { display:flex; align-items:flex-start; gap:12px; padding:14px 0; border-bottom:1px solid rgba(167,139,250,.08); transition:all .25s; cursor:none; }
+.obs:last-child { border-bottom:none; }
+.obs:hover { padding-left:8px; }
+.obs-dot { width:8px; height:8px; border-radius:50%; margin-top:7px; flex-shrink:0; transition:transform .2s; box-shadow:0 0 8px currentColor; }
+.obs:hover .obs-dot { transform:scale(1.6); }
+.obs p { font-size:14px; line-height:1.6; }
+ 
+/* ─── Conclusions ─── */
+.conc {
+  display:grid; grid-template-columns:44px 1fr;
+  gap:16px; align-items:start; padding:20px;
+  background:rgba(139,92,246,0.06);
+  border:1px solid rgba(167,139,250,0.15);
+  border-radius:16px; transition:all .3s; cursor:none;
+  backdrop-filter:blur(12px);
+}
+.conc:hover { border-color:rgba(167,139,250,.50); transform:translateX(6px); box-shadow:0 4px 24px rgba(109,40,217,.15); }
+.conc-n { font-family:var(--mono); font-size:20px; font-weight:700; color:var(--accent); padding-top:2px; }
+.conc-t { font-size:14px; line-height:1.65; }
+ 
+/* ─── Ratio ─── */
+.ratio-wrap {
+  display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+  padding:18px;
+  background:rgba(139,92,246,0.07);
+  border:1px solid rgba(167,139,250,0.15);
+  border-radius:14px; margin-top:20px;
+  backdrop-filter:blur(12px);
+}
+.ratio-icon { font-size:20px; cursor:none; transition:transform .15s; }
+.ratio-icon:hover { transform:scale(1.4); }
+ 
+/* ─── QUIZ ─── */
+.quiz-card {
+  background: rgba(139,92,246,0.07);
+  border: 1px solid rgba(167,139,250,0.18);
+  border-radius:20px; padding:26px;
+  backdrop-filter:blur(24px) saturate(150%);
+  transition:border-color .25s;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.quiz-card:focus-within { border-color:rgba(167,139,250,.55); }
+.q-num { font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--accent); margin-bottom:8px; font-weight:700; }
+.q-text { font-size:15px; font-weight:500; margin-bottom:8px; line-height:1.55; }
+.q-formula-hint {
+  font-size:12px; color:var(--cyan); font-family:var(--mono);
+  background:rgba(103,232,249,.07);
+  border:1px solid rgba(103,232,249,.22);
+  padding:8px 12px; border-radius:10px; margin-bottom:16px; display:none;
+}
+.q-formula-hint.visible { display:block; }
+.hint-btn {
+  background:rgba(167,139,250,0.09);
+  border:1px solid rgba(167,139,250,0.30);
+  color:var(--accent); font-family:var(--font); font-size:12px;
+  padding:6px 16px; border-radius:8px; cursor:pointer;
+  transition:all .2s; margin-bottom:14px;
+  display:inline-flex; align-items:center; gap:6px; font-weight:500;
+}
+.hint-btn:hover { background:rgba(167,139,250,0.18); border-color:var(--accent); box-shadow:0 0 12px rgba(139,92,246,0.3); }
+.q-opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.q-opt {
+  background:rgba(139,92,246,0.07);
+  border:1px solid rgba(167,139,250,0.18);
+  border-radius:12px; padding:13px 16px;
+  font-size:13px; font-family:var(--font);
+  color:var(--text); text-align:left; cursor:pointer;
+  transition:all .22s; position:relative; overflow:hidden; font-weight:400;
+}
+.q-opt::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(167,139,250,.14) 0%, transparent 70%);
+  opacity:0; transition:opacity .2s;
+}
+.q-opt:hover { border-color:var(--accent); background:rgba(139,92,246,.15); box-shadow:0 0 16px rgba(109,40,217,0.2); }
+.q-opt:hover::before { opacity:1; }
+.q-opt.correct { border-color:var(--green); background:rgba(74,222,128,.10); color:var(--green); box-shadow:0 0 16px rgba(74,222,128,0.2); }
+.q-opt.wrong   { border-color:var(--coral); background:rgba(251,113,133,.08); color:var(--coral); }
+.q-fb { margin-top:14px; font-size:13px; min-height:20px; font-weight:500; }
+ 
+.score-glass {
+  background:rgba(139,92,246,.08);
+  border:1px solid rgba(167,139,250,.22);
+  border-radius:20px; padding:32px; text-align:center;
+  backdrop-filter:blur(24px);
+  margin-bottom:28px;
+  box-shadow:0 8px 40px rgba(109,40,217,.15), inset 0 1px 0 rgba(255,255,255,.10);
+}
+.score-num   { font-size:64px; font-weight:700; font-family:var(--mono); color:var(--accent); text-shadow:0 0 32px rgba(139,92,246,0.5); }
+.score-label { font-size:14px; color:var(--muted); margin-top:4px; }
+.reset-btn {
+  margin-top:20px; background:rgba(139,92,246,.10);
+  border:1px solid rgba(167,139,250,.35); color:var(--accent);
+  font-family:var(--font); font-size:13px;
+  padding:10px 28px; border-radius:12px; cursor:pointer;
+  transition:all .2s; font-weight:600;
+}
+.reset-btn:hover { background:rgba(139,92,246,.20); transform:scale(1.04); box-shadow:0 0 20px rgba(109,40,217,.3); }
+ 
+/* ─── Legend / Divider / Slide titles ─── */
+.legend { display:flex; gap:18px; flex-wrap:wrap; margin-bottom:12px; }
+.leg-item { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted); }
+.leg-box  { width:10px; height:10px; border-radius:3px; }
+.divider  {
+  width:100%; height:1px;
+  background:linear-gradient(90deg, transparent, rgba(167,139,250,0.25), transparent);
+  position:relative; z-index:1;
+}
+.slide-title { font-size:clamp(28px,4vw,44px); font-weight:800; margin-bottom:10px; line-height:1.12; letter-spacing:-.02em; }
+.slide-desc  { font-size:15px; color:var(--muted); margin-bottom:34px; line-height:1.75; max-width:620px; font-weight:300; }
+ 
+@media(max-width:640px){
+  .g2,.g3,.g4{grid-template-columns:1fr;}
+  .q-opts{grid-template-columns:1fr;}
+  .hero-title{font-size:32px;}
+}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="mouse-glow"></div>
+<div id="stars"></div>
+<div id="float-shapes"></div>
+ 
+<nav>
+  <div class="nav-logo">✦ Math Survey · Class 10B</div>
+  <div class="nav-links">
+    <button class="nav-btn" onclick="go('s0')">Cover</button>
+    <button class="nav-btn" onclick="go('s1')">Intro</button>
+    <button class="nav-btn" onclick="go('s2')">Data</button>
+    <button class="nav-btn" onclick="go('s3')">Charts</button>
+    <button class="nav-btn" onclick="go('s4')">Calc</button>
+    <button class="nav-btn" onclick="go('s5')">Quiz</button>
+    <button class="nav-btn" onclick="go('s6')">Thank You</button>
+  </div>
+</nav>
+ 
+<!-- ━━ SLIDE 0: HERO ━━ -->
+<section class="slide slide-enter" id="s0">
+  <div class="inner" style="text-align:center;align-items:center;display:flex;flex-direction:column;">
+    <div class="hero-school">Bal Mandir Secondary School · Pokhara-3, Nadipur, Kaski</div>
+    <h1 class="hero-title">Survey: Who Likes<br><span class="hl">Football or Cricket?</span></h1>
+    <p class="hero-desc">A real-world application of Set Theory — conducted in Class 5 "A" by a group of five students from Class 10 "B", exploring Venn diagrams, ratios &amp; percentages.</p>
+    <div class="chips">
+      <span class="chip has-tip">Submitted by <strong>Pranzal Pokhrel</strong><span class="tip">Student from Class 10 "B", Roll No. 30</span></span>
+      <span class="chip has-tip">Class <strong>10 "B"</strong><span class="tip">The class conducting the survey</span></span>
+      <span class="chip has-tip">Roll No. <strong>30</strong><span class="tip">Assigned roll number</span></span>
+      <span class="chip has-tip">Subject <strong>Mathematics</strong><span class="tip">Chapter: Set Theory</span></span>
+    </div>
+    <div class="scroll-hint">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      Scroll to explore the presentation
+    </div>
+  </div>
+</section>
+ 
+<div class="divider"></div>
+ 
+<!-- ━━ SLIDE 1: INTRO ━━ -->
+<section class="slide slide-enter" id="s1">
+  <div class="inner">
+    <div class="tag">Introduction</div>
+    <h2 class="slide-title">Why This Survey?</h2>
+    <p class="slide-desc">We were assigned a practical activity to conduct a survey in any class to get hands-on knowledge from Chapter Set. Hover over each card to reveal more context.</p>
+    <div class="g2" style="margin-bottom:32px;">
+      <div class="glass-card teal has-tip" style="text-align:center;">
+        <div class="stat-label">Surveyed Class</div>
+        <div class="stat-val" style="color:var(--teal);">5 "A"</div>
+        <div class="stat-note">During tiffin break with teacher's permission</div>
+        <span class="tip">We politely asked the teacher and they kindly allowed us in.</span>
+      </div>
+      <div class="glass-card gold has-tip" style="text-align:center;">
+        <div class="stat-label">Universal Set n(U)</div>
+        <div class="stat-val" style="color:var(--gold);"><span class="count-num" data-target="41">0</span></div>
+        <div class="stat-note">Total students in Class 5 "A"</div>
+        <span class="tip">This is our Universal Set — every student is included in U.</span>
+      </div>
+    </div>
+    <div class="tag">Objectives</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:32px;">
+      <div class="obj-item has-tip"><span class="obj-n">1</span>Find how many students like football, cricket, both, or neither.<span class="tip">We'll use set notation: n(A), n(B), n(A∩B), n(A∪B)̅</span></div>
+      <div class="obj-item has-tip"><span class="obj-n">2</span>Calculate the number of students who like only one sport.<span class="tip">Only-A + Only-B (exclude the intersection)</span></div>
+      <div class="obj-item has-tip"><span class="obj-n">3</span>Determine the ratio of football fans to cricket fans.<span class="tip">We simplify n(A) : n(B) = 27 : 3 = 9 : 1</span></div>
+      <div class="obj-item has-tip"><span class="obj-n">4</span>Calculate percentages and compare sport popularity.<span class="tip">Using (count ÷ n(U)) × 100 for each category</span></div>
+    </div>
+    <div class="tag">Procedure</div>
+    <div class="glass-card" style="padding:8px 24px;">
+      <div class="step has-tip"><div class="step-dot">1</div><div class="step-body">During tiffin break, we entered Class 5 "A" while their teacher was teaching.</div><span class="tip">We chose tiffin break so we wouldn't disturb the lesson too much.</span></div>
+      <div class="step has-tip"><div class="step-dot">2</div><div class="step-body">We politely asked the teacher for permission. The teacher kindly allowed us.</div><span class="tip">Respectful communication is key — the teacher was very supportive!</span></div>
+      <div class="step has-tip"><div class="step-dot">3</div><div class="step-body">We asked each student whether they like football or cricket.</div><span class="tip">Students could say: only football, only cricket, both, or neither.</span></div>
+      <div class="step has-tip"><div class="step-dot">4</div><div class="step-body">As we collected responses, we tallied students in each category.</div><span class="tip">Raw data: Only-A=25, Only-B=1, n(A∩B)=2, neither=13.</span></div>
+      <div class="step has-tip"><div class="step-dot">5</div><div class="step-body">We drew a Venn diagram to represent football, cricket, both, or neither.</div><span class="tip">Two overlapping circles A and B inside Universal Set U.</span></div>
+      <div class="step has-tip"><div class="step-dot">6</div><div class="step-body">Using the data, we performed calculations on ratios, percentages, and comparisons.</div><span class="tip">Four specific questions answered using set theory formulas.</span></div>
+    </div>
+  </div>
+</section>
+ 
+<div class="divider"></div>
+ 
+<!-- ━━ SLIDE 2: DATA + VENN + FORMULAS ━━ -->
+<section class="slide slide-enter" id="s2">
+  <div class="inner">
+    <div class="tag">Set Theory Data</div>
+    <h2 class="slide-title">The Raw Numbers</h2>
+    <p class="slide-desc">Let <strong style="color:var(--gold)">A = Football fans</strong> &nbsp;·&nbsp; <strong style="color:var(--teal)">B = Cricket fans</strong>. Hover each stat for the set notation.</p>
+ 
+    <div class="g3" style="margin-bottom:36px;">
+      <div class="glass-card gold has-tip" style="text-align:center;">
+        <div class="stat-label">Only Football (Only A)</div>
+        <div class="stat-val" style="color:var(--gold);"><span class="count-num" data-target="25">0</span></div>
+        <div class="stat-note">Exclusively football</div>
+        <span class="tip" style="white-space:normal;max-width:200px;text-align:center;">Only A = 25<br>Students who like A but NOT B</span>
+      </div>
+      <div class="glass-card has-tip" style="text-align:center;">
+        <div class="stat-label">Both Sports (A ∩ B)</div>
+        <div class="stat-val" style="color:var(--accent);"><span class="count-num" data-target="2">0</span></div>
+        <div class="stat-note">Football AND Cricket</div>
+        <span class="tip" style="white-space:normal;max-width:200px;text-align:center;">n(A∩B) = 2<br>The intersection — they love both!</span>
+      </div>
+      <div class="glass-card teal has-tip" style="text-align:center;">
+        <div class="stat-label">Only Cricket (Only B)</div>
+        <div class="stat-val" style="color:var(--teal);"><span class="count-num" data-target="1">0</span></div>
+        <div class="stat-note">Exclusively cricket</div>
+        <span class="tip" style="white-space:normal;max-width:200px;text-align:center;">Only B = 1<br>Students who like B but NOT A</span>
+      </div>
+      <div class="glass-card coral has-tip" style="text-align:center;">
+        <div class="stat-label">Neither (A∪B)̅</div>
+        <div class="stat-val" style="color:var(--coral);"><span class="count-num" data-target="13">0</span></div>
+        <div class="stat-note">Don't like either sport</div>
+        <span class="tip" style="white-space:normal;max-width:200px;text-align:center;">n(A∪B)̅ = n(U) − n(A∪B)<br>= 41 − 28 = 13</span>
+      </div>
+      <div class="glass-card gold has-tip" style="text-align:center;">
+        <div class="stat-label">Total Football n(A)</div>
+        <div class="stat-val" style="color:var(--gold);"><span class="count-num" data-target="27">0</span></div>
+        <div class="stat-note">25 + 2 (including both)</div>
+        <span class="tip" style="white-space:normal;max-width:200px;text-align:center;">n(A) = Only A + n(A∩B)<br>= 25 + 2 = 27</span>
+      </div>
+      <div class="glass-card teal has-tip" style="text-align:center;">
+        <div class="stat-label">Total Cricket n(B)</div>
+        <div class="stat-val" style="color:var(--teal);"><span class="count-num" data-target="3">0</span></div>
+        <div class="stat-note">1 + 2 (including both)</div>
+        <span class="tip" style="white-space:normal;max-width:200px;text-align:center;">n(B) = Only B + n(A∩B)<br>= 1 + 2 = 3</span>
+      </div>
+    </div>
+ 
+    <!-- FORMULAS -->
+    <div class="tag">Key Set Formulas — in A, B, U notation</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:14px;font-style:italic;">✦ Hover each formula to reveal the explanation</div>
+    <div class="g2" style="margin-bottom:36px;">
+      <div class="formula-box">
+        <div class="formula-tag">Universal Set Formula</div>
+        <div class="formula-eq">n(U) = n(A∪B) + n(A∪B)̅</div>
+        <div class="formula-eq">41 = 28 + 13 = <strong style="color:var(--gold)">41 ✓</strong></div>
+        <div class="formula-reveal">The universal set U contains everything: those in A∪B and those in neither. Adding them must give n(U).</div>
+        <div class="formula-hover-hint">↑ hover to reveal</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-tag">Union Formula</div>
+        <div class="formula-eq">n(A∪B) = n(A)+n(B)−n(A∩B)</div>
+        <div class="formula-eq">= 27+3−2 = <strong style="color:var(--accent)">28</strong></div>
+        <div class="formula-reveal">Subtract intersection once — it's counted in both n(A) and n(B), so we remove the duplicate.</div>
+        <div class="formula-hover-hint">↑ hover to reveal</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-tag">Complement of A (A')</div>
+        <div class="formula-eq">n(A̅) = n(U) − n(A)</div>
+        <div class="formula-eq">= 41 − 27 = <strong style="color:var(--coral)">14</strong></div>
+        <div class="formula-reveal">Complement of A means everyone NOT in A. These 14 students don't like football (includes cricket-only + neither).</div>
+        <div class="formula-hover-hint">↑ hover to reveal</div>
+      </div>
+      <div class="formula-box">
+        <div class="formula-tag">Complement of B (B')</div>
+        <div class="formula-eq">n(B̅) = n(U) − n(B)</div>
+        <div class="formula-eq">= 41 − 3 = <strong style="color:var(--teal)">38</strong></div>
+        <div class="formula-reveal">Complement of B = everyone NOT in B. A massive 38 students don't like cricket — showing how dominant football is!</div>
+        <div class="formula-hover-hint">↑ hover to reveal</div>
+      </div>
+    </div>
+ 
+    <!-- VENN DIAGRAM — fixed & proper -->
+    <div class="tag">Venn Diagram</div>
+    <div class="venn-wrap">
+      <svg id="venn-svg" viewBox="0 0 600 340" xmlns="http://www.w3.org/2000/svg">
+        <!-- Universal set rectangle -->
+        <rect x="8" y="8" width="584" height="324" rx="18"
+          fill="rgba(109,40,217,.05)" stroke="rgba(167,139,250,.25)" stroke-width="1.5"/>
+        <!-- U label -->
+        <text x="578" y="32" text-anchor="end" font-family="Fira Code,monospace"
+          font-size="14" font-weight="600" fill="rgba(167,139,250,.65)">U</text>
+        <text x="578" y="50" text-anchor="end" font-family="Outfit,sans-serif"
+          font-size="11" fill="rgba(167,139,250,.45)">n(U)=41</text>
+ 
+        <!-- Clip path for intersection region -->
+        <defs>
+          <clipPath id="clipA">
+            <circle cx="220" cy="185" r="115"/>
+          </clipPath>
+          <clipPath id="clipB">
+            <circle cx="380" cy="185" r="115"/>
+          </clipPath>
+        </defs>
+ 
+        <!-- A circle fill (gold/amber) -->
+        <circle class="venn-circle" cx="220" cy="185" r="115"
+          fill="rgba(251,191,36,.14)" stroke="#fbbf24" stroke-width="2.5"/>
+        <!-- B circle fill (teal) -->
+        <circle class="venn-circle" cx="380" cy="185" r="115"
+          fill="rgba(52,211,153,.12)" stroke="#34d399" stroke-width="2.5"/>
+        <!-- Intersection overlay (violet) — clipped to A, drawn as B -->
+        <circle cx="380" cy="185" r="115"
+          fill="rgba(167,139,250,.25)" clip-path="url(#clipA)"
+          style="pointer-events:none;"/>
+ 
+        <!-- Set labels above circles -->
+        <text x="195" y="62" text-anchor="middle" font-family="Outfit,sans-serif"
+          font-size="14" font-weight="700" fill="#fbbf24">A — Football</text>
+        <text x="195" y="80" text-anchor="middle" font-family="Outfit,sans-serif"
+          font-size="11" fill="rgba(251,191,36,.7)">n(A) = 27</text>
+        <text x="405" y="62" text-anchor="middle" font-family="Outfit,sans-serif"
+          font-size="14" font-weight="700" fill="#34d399">B — Cricket</text>
+        <text x="405" y="80" text-anchor="middle" font-family="Outfit,sans-serif"
+          font-size="11" fill="rgba(52,211,153,.7)">n(B) = 3</text>
+ 
+        <!-- Only A number -->
+        <text x="175" y="182" text-anchor="middle" font-family="Fira Code,monospace"
+          font-size="38" font-weight="700" fill="#fbbf24">25</text>
+        <text x="175" y="206" text-anchor="middle" font-family="Outfit,sans-serif"
+          font-size="12" fill="rgba(251,191,36,.8)">only A</text>
+ 
+        <!-- Intersection number -->
+        <text x="300" y="182" text-anchor="middle" font-family="Fira Code,monospace"
+          font-size="38" font-weight="700" fill="#a78bfa">2</text>
+        <text x="300" y="206" text-anchor="middle" font-family="Outfit,sans-serif"
+          font-size="12" fill="rgba(167,139,250,.9)">A∩B</text>
+ 
+        <!-- Only B number -->
+        <text x="420" y="182" text-anchor="middle" font-family="Fira Code,monospace"
+          font-size="38" font-weight="700" fill="#34d399">1</text>
+        <text x="420" y="206" text-anchor="middle" font-family="Outfit,sans-serif"
+          font-size="12" fill="rgba(52,211,153,.8)">only B</text>
+ 
+        <!-- Neither -->
+        <text x="530" y="285" text-anchor="middle" font-family="Fira Code,monospace"
+          font-size="28" font-weight="600" fill="#fb7185">13</text>
+        <text x="530" y="308" text-anchor="middle" font-family="Outfit,sans-serif"
+          font-size="11" fill="rgba(251,113,133,.7)">(A∪B)̅</text>
+        <text x="530" y="322" text-anchor="middle" font-family="Outfit,sans-serif"
+          font-size="10" fill="rgba(251,113,133,.5)">neither</text>
+ 
+        <!-- Callout line to neither -->
+        <line x1="510" y1="275" x2="480" y2="255" stroke="rgba(251,113,133,.3)" stroke-width="1" stroke-dasharray="4,3"/>
+      </svg>
+ 
+      <!-- Venn legend -->
+      <div style="display:flex;gap:20px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--muted);">
+        <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border-radius:50%;background:#fbbf24;opacity:.9;display:inline-block;"></span>A = Football (27 total)</span>
+        <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border-radius:50%;background:#34d399;opacity:.9;display:inline-block;"></span>B = Cricket (3 total)</span>
+        <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border-radius:50%;background:#a78bfa;opacity:.9;display:inline-block;"></span>A∩B = Both (2)</span>
+        <span style="display:flex;align-items:center;gap:6px;"><span style="width:12px;height:12px;border-radius:50%;background:#fb7185;opacity:.9;display:inline-block;"></span>(A∪B)̅ = Neither (13)</span>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<div class="divider"></div>
+ 
+<!-- ━━ SLIDE 3: CHARTS ━━ -->
+<section class="slide slide-enter" id="s3">
+  <div class="inner">
+    <div class="tag">Visual Analysis</div>
+    <h2 class="slide-title">Charts &amp; Comparisons</h2>
+    <p class="slide-desc">Three chart types showing the same data from different angles. Hover the charts for interactive tooltips.</p>
+    <div class="glass-card" style="margin-bottom:28px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:14px;color:var(--muted);">Bar Chart — Distribution by Category</div>
+      <div class="legend">
+        <div class="leg-item"><div class="leg-box" style="background:#f59e0b"></div>Only A / Football (25)</div>
+        <div class="leg-item"><div class="leg-box" style="background:#a78bfa"></div>A∩B / Both (2)</div>
+        <div class="leg-item"><div class="leg-box" style="background:#2dd4bf"></div>Only B / Cricket (1)</div>
+        <div class="leg-item"><div class="leg-box" style="background:#f87171"></div>(A∪B)̅ / Neither (13)</div>
+      </div>
+      <div class="chart-wrap" style="height:280px;"><canvas id="barChart"></canvas></div>
+    </div>
+    <div class="g2" style="margin-bottom:28px;">
+      <div class="glass-card">
+        <div style="font-size:13px;font-weight:600;margin-bottom:14px;color:var(--muted);">Pie Chart — Percentage Share</div>
+        <div class="chart-wrap" style="height:240px;"><canvas id="pieChart"></canvas></div>
+      </div>
+      <div class="glass-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px;">Percentage Breakdown</div>
+        <div class="glass-card gold has-tip" style="padding:14px 16px;">
+          <div class="stat-label">Only A (Football)</div>
+          <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--gold);"><span class="pct-counter" data-target="60.98" data-suffix="%">60.98%</span></div>
+          <span class="tip">25 ÷ 41 × 100 = 60.98%</span>
+        </div>
+        <div class="glass-card coral has-tip" style="padding:14px 16px;">
+          <div class="stat-label">(A∪B)̅ / Neither</div>
+          <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--coral);"><span class="pct-counter" data-target="31.71" data-suffix="%">31.71%</span></div>
+          <span class="tip">13 ÷ 41 × 100 = 31.71%</span>
+        </div>
+        <div class="glass-card has-tip" style="padding:14px 16px;">
+          <div class="stat-label">A∩B / Both</div>
+          <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--accent);"><span class="pct-counter" data-target="4.88" data-suffix="%">4.88%</span></div>
+          <span class="tip">2 ÷ 41 × 100 = 4.88%</span>
+        </div>
+        <div class="glass-card teal has-tip" style="padding:14px 16px;">
+          <div class="stat-label">Only B (Cricket)</div>
+          <div style="font-size:24px;font-weight:700;font-family:var(--mono);color:var(--teal);"><span class="pct-counter" data-target="2.44" data-suffix="%">2.44%</span></div>
+          <span class="tip">1 ÷ 41 × 100 = 2.44%</span>
+        </div>
+      </div>
+    </div>
+    <div class="glass-card" style="margin-bottom:20px;">
+      <div style="font-size:13px;font-weight:600;margin-bottom:14px;color:var(--muted);">A vs B — Total Including Intersection</div>
+      <div class="chart-wrap" style="height:160px;"><canvas id="compareChart"></canvas></div>
+    </div>
+    <div class="glass-card gold">
+      <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;font-weight:600;">Ratio Visualiser — n(A) : n(B) = 9 : 1</div>
+      <div class="ratio-wrap" id="ratio-vis"></div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);">Each icon = 1 unit of ratio. Hover them! &nbsp;⚽ ×9 Football (A) &nbsp;vs&nbsp; 🏏 ×1 Cricket (B)</div>
+    </div>
+  </div>
+</section>
+ 
+<div class="divider"></div>
+ 
+<!-- ━━ SLIDE 4: CALCULATIONS ━━ -->
+<section class="slide slide-enter" id="s4">
+  <div class="inner">
+    <div class="tag">Solutions</div>
+    <h2 class="slide-title">Step-by-Step Calculations</h2>
+    <p class="slide-desc">All four questions solved in full. Hover each block to highlight it.</p>
+    <div class="calc-step has-tip">
+      <div class="calc-q">Question 1 — How many students like only one game?</div>
+      <div class="calc-body">
+        n(Only A) + n(Only B) = 25 + 1<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 26
+      </div>
+      <div class="calc-ans">∴ 26 students like only one game (football or cricket exclusively).</div>
+      <span class="tip">We add only-A (25) and only-B (1). We do NOT include n(A∩B)=2 who like both!</span>
+    </div>
+    <div class="calc-step has-tip">
+      <div class="calc-q">Question 2 — Ratio of football fans to cricket fans</div>
+      <div class="calc-body">
+        Required Ratio = n(A) : n(B)<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= 27 : 3<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <strong style="color:var(--accent)">9 : 1</strong>
+      </div>
+      <div class="calc-ans">∴ The ratio of football fans to cricket fans is 9:1.</div>
+      <span class="tip">27 ÷ 3 = 9, so for every 1 cricket fan there are 9 football fans!</span>
+    </div>
+    <div class="calc-step has-tip">
+      <div class="calc-q">Question 3 — What % more students like football than cricket?</div>
+      <div class="calc-body">
+        Difference = n(A) − n(B) = 27 − 3 = 24<br><br>
+        Percentage = (24 ÷ n(U)) × 100<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= (24 ÷ 41) × 100<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <strong style="color:var(--gold)">≈ 58.54% (≈ 59%)</strong>
+      </div>
+      <div class="calc-ans">∴ About 59% more students like football than cricket.</div>
+      <span class="tip">We divide the difference (24) by n(U)=41. This gives % of total class.</span>
+    </div>
+    <div class="calc-step has-tip">
+      <div class="calc-q">Question 4 — What percentage of students like cricket?</div>
+      <div class="calc-body">
+        Required % = (n(B) ÷ n(U)) × 100<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= (3 ÷ 41) × 100<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <strong style="color:var(--teal)">≈ 7.32%</strong>
+      </div>
+      <div class="calc-ans">∴ Only 7.32% of students like cricket. Football dominates!</div>
+      <span class="tip">n(B) = 3 (includes both). We divide by n(U) = 41.</span>
+    </div>
+ 
+    <div class="tag" style="margin-top:36px;">Observations</div>
+    <div class="glass-card" style="padding:8px 24px;margin-bottom:28px;">
+      <div class="obs"><div class="obs-dot" style="background:var(--gold)"></div><p>Football (Set A) is overwhelmingly the most popular sport — 60.98% like it exclusively.</p></div>
+      <div class="obs"><div class="obs-dot" style="background:var(--teal)"></div><p>Only 3 students out of 41 like cricket B (including the intersection A∩B).</p></div>
+      <div class="obs"><div class="obs-dot" style="background:var(--coral)"></div><p>13 students — the complement (A∪B)̅ — don't like either sport.</p></div>
+    </div>
+ 
+    <div class="tag">Conclusion</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="conc"><div class="conc-n">01</div><div class="conc-t">26 students like only one sport — Only A + Only B = 25 + 1.</div></div>
+      <div class="conc"><div class="conc-n">02</div><div class="conc-t">Football is far more popular: n(A) : n(B) = <strong style="color:var(--accent)">9:1</strong>.</div></div>
+      <div class="conc"><div class="conc-n">03</div><div class="conc-t">Football is liked approximately <strong style="color:var(--gold)">59%</strong> more than cricket among the 41 students.</div></div>
+      <div class="conc"><div class="conc-n">04</div><div class="conc-t">Only <strong style="color:var(--teal)">7.32%</strong> like cricket — football is clearly the favourite sport in Class 5 "A".</div></div>
+    </div>
+  </div>
+</section>
+ 
+<div class="divider"></div>
+ 
+<!-- ━━ SLIDE 5: QUIZ ━━ -->
+<section class="slide slide-enter" id="s5">
+  <div class="inner">
+    <div class="tag">Interactive Quiz</div>
+    <h2 class="slide-title">Test Your Knowledge 🎯</h2>
+    <p class="slide-desc">Formula-based Set Theory questions — click "Show Hint" if you need a formula reminder!</p>
+    <div class="score-glass">
+      <div class="score-num" id="score-display">0 / 7</div>
+      <div class="score-label">Correct answers</div>
+      <button class="reset-btn" onclick="resetQuiz()">↺ Reset Quiz</button>
+    </div>
+    <div id="quiz-container" style="display:flex;flex-direction:column;gap:20px;"></div>
+  </div>
+</section>
+ 
+<div class="divider"></div>
+ 
+<!-- ━━ THANK YOU ━━ -->
+<section class="slide slide-enter" id="s6" style="background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(109,40,217,.15) 0%,transparent 70%);">
+  <div class="inner" style="text-align:center;display:flex;flex-direction:column;align-items:center;">
+    <div class="tag" style="justify-content:center;">End of Presentation</div>
+    <div style="font-size:clamp(72px,14vw,140px);font-weight:800;line-height:1;letter-spacing:-.03em;background:linear-gradient(135deg,#a78bfa 0%,#f472b6 50%,#67e8f9 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:24px 0 16px;filter:drop-shadow(0 4px 32px rgba(139,92,246,0.35));">
+      THANK YOU
+    </div>
+    <p style="font-size:16px;color:var(--muted);max-width:480px;line-height:1.7;margin-bottom:36px;">This survey was a practical way to apply Set Theory in real life — thank you for exploring it with us!</p>
+    <div class="chips" style="justify-content:center;">
+      <span class="chip">Pranzal Pokhrel</span>
+      <span class="chip">Class 10 "B" · Roll No. 30</span>
+      <span class="chip">Bal Mandir Secondary School</span>
+      <span class="chip">Mathematics — Set Theory</span>
+    </div>
+    <div style="margin-top:56px;display:flex;gap:48px;justify-content:center;flex-wrap:wrap;">
+      <div style="text-align:center;">
+        <div style="font-family:var(--mono);font-size:40px;font-weight:700;color:#fbbf24;">41</div>
+        <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;">Students Surveyed</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-family:var(--mono);font-size:40px;font-weight:700;color:#a78bfa;">9:1</div>
+        <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;">Football : Cricket</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-family:var(--mono);font-size:40px;font-weight:700;color:#34d399;">7.32%</div>
+        <div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px;">Cricket Fans</div>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<script>
+/* ── Cursor ── */
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring'),glow=document.getElementById('mouse-glow');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';glow.style.left=mx+'px';glow.style.top=my+'px';});
+(function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);})();
+ 
+/* ── Glass card glow ── */
+document.querySelectorAll('.glass-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    card.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');
+    card.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%');
+  });
+});
+ 
+/* ── Floating geometric background shapes ── */
+(function(){
+  const container = document.getElementById('float-shapes');
+  // [class, size, left%, top%, color, borderRadius, duration, delay, opacity, blur]
+  const defs = [
+    ['fs1',  200, 5,   8,   'rgba(167,139,250,0.28)', '50%',   18, 0,   0.28, 55],
+    ['fs2',  140, 85,  20,  'rgba(244,114,182,0.25)', '28px',  22, 2,   0.25, 40],
+    ['fs3',  100, 50,  3,   'rgba(103,232,249,0.30)', '50%',   15, 4,   0.30, 30],
+    ['fs4',  240, 70,  72,  'rgba(167,139,250,0.20)', '50%',   28, 1,   0.20, 65],
+    ['fs5',   80, 15,  62,  'rgba(244,114,182,0.28)', '16px',  17, 6,   0.28, 22],
+    ['fs6',  160, 38,  88,  'rgba(103,232,249,0.22)', '50%',   24, 3,   0.22, 45],
+    ['fs7',  110, 92,  55,  'rgba(251,191,36,0.22)',  '50%',   21, 5,   0.22, 32],
+    ['fs8',   70, 3,   38,  'rgba(52,211,153,0.26)',  '14px',  16, 7,   0.26, 20],
+    ['fs9',  130, 28,  48,  'rgba(167,139,250,0.18)', '32px',  30, 2,   0.18, 38],
+    ['fs10',  90, 62,  18,  'rgba(244,114,182,0.22)', '50%',   19, 8,   0.22, 26],
+  ];
+  defs.forEach(([cls, size, left, top, color, radius, dur, delay, op, blur]) => {
+    const el = document.createElement('div');
+    el.className = 'fshape ' + cls;
+    el.style.width  = size + 'px';
+    el.style.height = size + 'px';
+    el.style.left   = left + '%';
+    el.style.top    = top  + '%';
+    el.style.background    = color;
+    el.style.borderRadius  = radius;
+    el.style.filter        = `blur(${blur}px)`;
+    el.style.opacity       = op;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay    = delay + 's';
+    container.appendChild(el);
+  });
+})();
+ 
+/* ── Slide entrance IntersectionObserver ── */
+(function(){
+  const slides = document.querySelectorAll('.slide-enter');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('is-visible');
+        // Don't unobserve — let it re-animate if user scrolls back up and down
+      }
+    });
+  }, { threshold: 0.12 });
+  slides.forEach(s => obs.observe(s));
+})();
+ 
+/* ── Percentage live counter ── */
+(function(){
+  function animPct(el, target, duration) {
+    const start = performance.now();
+    const suffix = el.dataset.suffix || '%';
+    function step(now) {
+      const p = Math.min((now - start) / duration, 1);
+      // Ease out cubic
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = (eased * target).toFixed(2);
+      el.textContent = val + suffix;
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = target.toFixed(2) + suffix;
+    }
+    requestAnimationFrame(step);
+  }
+ 
+  const pctEls = document.querySelectorAll('.pct-counter');
+  const pctObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting && !e.target.dataset.animated) {
+        e.target.dataset.animated = '1';
+        const target = parseFloat(e.target.dataset.target);
+        // Stagger slightly based on position in DOM
+        const idx = Array.from(pctEls).indexOf(e.target);
+        setTimeout(() => animPct(e.target, target, 3800), idx * 180);
+      }
+    });
+  }, { threshold: 0.5 });
+  pctEls.forEach(el => pctObs.observe(el));
+})();
+const sc=document.getElementById('stars');
+// Third aurora blob
+const blob3=document.createElement('div');
+blob3.style.cssText='position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(103,232,249,0.18) 0%,transparent 70%);filter:blur(80px);top:40%;left:50%;transform:translate(-50%,-50%);animation:aurora 24s ease-in-out infinite alternate-reverse;pointer-events:none;';
+sc.appendChild(blob3);
+// Stars — mix of white and faint violet
+for(let i=0;i<140;i++){
+  const s=document.createElement('div');s.className='star';
+  const sz=Math.random()*1.8+0.3;
+  const violet=Math.random()>0.7;
+  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--dur:${2+Math.random()*5}s;--delay:${Math.random()*5}s;--lo:${.05+Math.random()*.15};--hi:${.4+Math.random()*.5};background:${violet?'rgba(167,139,250,0.8)':'rgba(255,255,255,0.85)'};`;
+  sc.appendChild(s);
+}
+ 
+/* ── Nav active ── */
+const sections=['s0','s1','s2','s3','s4','s5','s6'];
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+window.addEventListener('scroll',()=>{
+  let c='s0';
+  sections.forEach(id=>{const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<window.innerHeight/2)c=id;});
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{b.classList.toggle('active',sections[i]===c);});
+});
+ 
+/* ── Counting Animation ── */
+function animCount(el,target,duration=3500){
+  const start=performance.now();
+  function step(now){
+    const p=Math.min((now-start)/duration,1);
+    const eased=1-Math.pow(1-p,3);
+    el.textContent=Math.round(eased*target);
+    if(p<1)requestAnimationFrame(step);
+    else el.textContent=target;
+  }
+  requestAnimationFrame(step);
+}
+ 
+/* IntersectionObserver to trigger counts when visible */
+const countEls=document.querySelectorAll('.count-num');
+const countObs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting&&!e.target.dataset.animated){
+      e.target.dataset.animated='1';
+      animCount(e.target,parseInt(e.target.dataset.target));
+    }
+  });
+},{threshold:0.5});
+countEls.forEach(el=>countObs.observe(el));
+ 
+/* ── Charts ── */
+const GOLD='#fbbf24',PURPLE='#a78bfa',TEAL='#34d399',CORAL='#fb7185';
+const gc='rgba(167,139,250,0.10)',tc='rgba(220,210,255,0.55)';
+const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+  scales:{x:{grid:{color:gc},ticks:{color:tc,font:{family:'Outfit'}}},
+          y:{grid:{color:gc},ticks:{color:tc,font:{family:'Outfit'}}}}};
+ 
+new Chart(document.getElementById('barChart'),{
+  type:'bar',
+  data:{labels:['Only A (Football)','A∩B (Both)','Only B (Cricket)','(A∪B)̅ (Neither)'],
+    datasets:[{data:[25,2,1,13],
+      backgroundColor:[GOLD+'bb',PURPLE+'bb',TEAL+'bb',CORAL+'bb'],
+      borderColor:[GOLD,PURPLE,TEAL,CORAL],borderWidth:1,borderRadius:8,
+      hoverBackgroundColor:[GOLD,PURPLE,TEAL,CORAL]}]},
+  options:{...base,scales:{x:{...base.scales.x},y:{...base.scales.y,beginAtZero:true,max:30,ticks:{...base.scales.y.ticks,stepSize:5}}}}
+});
+ 
+new Chart(document.getElementById('pieChart'),{
+  type:'doughnut',
+  data:{labels:['Only A (Football)','(A∪B)̅ Neither','A∩B Both','Only B Cricket'],
+    datasets:[{data:[25,13,2,1],backgroundColor:[GOLD+'cc',CORAL+'cc',PURPLE+'cc',TEAL+'cc'],borderColor:'#07050f',borderWidth:4,hoverOffset:8}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},cutout:'60%'}
+});
+ 
+new Chart(document.getElementById('compareChart'),{
+  type:'bar',
+  data:{labels:['Set A — Football','Set B — Cricket'],
+    datasets:[{data:[27,3],backgroundColor:[GOLD+'bb',TEAL+'bb'],borderColor:[GOLD,TEAL],borderWidth:1,borderRadius:8,hoverBackgroundColor:[GOLD,TEAL]}]},
+  options:{...base,indexAxis:'y',scales:{x:{...base.scales.x,beginAtZero:true,max:30},y:{...base.scales.y}}}
+});
+ 
+/* Ratio icons */
+const rv=document.getElementById('ratio-vis');
+for(let i=0;i<9;i++){const s=document.createElement('span');s.className='ratio-icon';s.textContent='⚽';rv.appendChild(s);}
+const sep=document.createElement('span');sep.style.cssText='width:2px;height:30px;background:rgba(255,255,255,.15);border-radius:1px;margin:0 4px;';rv.appendChild(sep);
+const sc2=document.createElement('span');sc2.className='ratio-icon';sc2.textContent='🏏';rv.appendChild(sc2);
+ 
+/* ── QUIZ — formula questions only, hint button ── */
+const Qs=[
+  {
+    q:"If n(A) = 27, n(B) = 3, and n(A∩B) = 2, what is n(A∪B)?",
+    hint:"💡 Hint: Use n(A∪B) = n(A) + n(B) − n(A∩B)",
+    opts:["n(A∪B) = 32","n(A∪B) = 28","n(A∪B) = 30","n(A∪B) = 26"],
+    ans:1,
+    explain:"n(A∪B) = 27 + 3 − 2 = 28. Always subtract n(A∩B) to avoid double-counting!"
+  },
+  {
+    q:"n(U) = 41 and n(A∪B) = 28. What is n((A∪B)̅)?",
+    hint:"💡 Hint: n((A∪B)̅) = n(U) − n(A∪B)",
+    opts:["n((A∪B)̅) = 69","n((A∪B)̅) = 41","n((A∪B)̅) = 15","n((A∪B)̅) = 13"],
+    ans:3,
+    explain:"n((A∪B)̅) = n(U) − n(A∪B) = 41 − 28 = 13. These are students who like neither sport."
+  },
+  {
+    q:"n(A) = 27, n(A∩B) = 2. How many students like ONLY Football (Only A)?",
+    hint:"💡 Hint: n(Only A) = n(A) − n(A∩B)",
+    opts:["n(Only A) = 29","n(Only A) = 27","n(Only A) = 25","n(Only A) = 2"],
+    ans:2,
+    explain:"n(Only A) = n(A) − n(A∩B) = 27 − 2 = 25. We remove those in BOTH sets."
+  },
+  {
+    q:"n(A∪B) = 28, n(A) = 27, n(B) = 3. What is n(A∩B)?",
+    hint:"💡 Hint: Rearrange → n(A∩B) = n(A) + n(B) − n(A∪B)",
+    opts:["n(A∩B) = 4","n(A∩B) = 2","n(A∩B) = 58","n(A∩B) = 0"],
+    ans:1,
+    explain:"n(A∩B) = 27 + 3 − 28 = 2. Exactly 2 students like both!"
+  },
+  {
+    q:"n(U) = 41, n(A) = 27. What is n(A̅) — complement of A?",
+    hint:"💡 Hint: n(A̅) = n(U) − n(A)",
+    opts:["n(A̅) = 68","n(A̅) = 27","n(A̅) = 14","n(A̅) = 41"],
+    ans:2,
+    explain:"n(A̅) = n(U) − n(A) = 41 − 27 = 14. These 14 students do NOT like football."
+  },
+  {
+    q:"What percentage of students like Football? n(A) = 27, n(U) = 41.",
+    hint:"💡 Hint: % = (n(A) ÷ n(U)) × 100",
+    opts:["27%","41%","≈ 65.85%","≈ 75%"],
+    ans:2,
+    explain:"% = (27 ÷ 41) × 100 ≈ 65.85%. Always divide by n(U) — the total!"
+  },
+  {
+    q:"Which equation correctly verifies n(U) = 41 using the full Venn breakdown?",
+    hint:"💡 Hint: n(U) = n(Only A) + n(A∩B) + n(Only B) + n((A∪B)̅)",
+    opts:["41 = 25 + 2 + 1 + 13","41 = 27 + 3 + 13 − 2","41 = 28 + 2 + 13 − 2","41 = 25 + 3 + 0 + 13"],
+    ans:0,
+    explain:"41 = n(Only A) + n(A∩B) + n(Only B) + n((A∪B)̅) = 25 + 2 + 1 + 13 = 41 ✓ This is the full Venn breakdown!"
+  }
+];
+ 
+let score=0,answered=new Array(Qs.length).fill(false);
+function updateScore(){document.getElementById('score-display').textContent=score+' / '+Qs.length;}
+function renderQuiz(){
+  const c=document.getElementById('quiz-container');c.innerHTML='';
+  Qs.forEach((q,qi)=>{
+    const card=document.createElement('div');card.className='quiz-card';
+    const qnum=document.createElement('div');qnum.className='q-num';qnum.textContent='Question '+(qi+1)+' of '+Qs.length;
+    const qtext=document.createElement('div');qtext.className='q-text';qtext.textContent=q.q;
+ 
+    // Hint button (hidden hint by default)
+    const hintBox=document.createElement('div');hintBox.className='q-formula-hint';hintBox.textContent=q.hint;
+    const hintBtn=document.createElement('button');hintBtn.className='hint-btn';hintBtn.innerHTML='💡 Show Hint';
+    let hintShown=false;
+    hintBtn.onclick=()=>{
+      hintShown=!hintShown;
+      hintBox.classList.toggle('visible',hintShown);
+      hintBtn.innerHTML=hintShown?'🙈 Hide Hint':'💡 Show Hint';
+    };
+ 
+    const opts=document.createElement('div');opts.className='q-opts';
+    q.opts.forEach((opt,oi)=>{
+      const btn=document.createElement('button');btn.className='q-opt';btn.textContent=opt;
+      btn.addEventListener('mousemove',e=>{
+        const r=btn.getBoundingClientRect();
+        btn.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+        btn.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+      });
+      btn.onclick=()=>{
+        if(answered[qi])return;answered[qi]=true;
+        const isRight=oi===q.ans;
+        btn.classList.add(isRight?'correct':'wrong');
+        if(!isRight)opts.children[q.ans].classList.add('correct');
+        fb.style.color=isRight?'var(--green)':'var(--coral)';
+        fb.textContent=(isRight?'✓ Correct! ':'✗ Wrong — ')+q.explain;
+        if(isRight)score++;
+        Array.from(opts.children).forEach(b=>b.style.pointerEvents='none');
+        updateScore();
+      };
+      opts.appendChild(btn);
+    });
+    const fb=document.createElement('div');fb.className='q-fb';
+    card.appendChild(qnum);card.appendChild(qtext);card.appendChild(hintBtn);card.appendChild(hintBox);card.appendChild(opts);card.appendChild(fb);
+    c.appendChild(card);
+  });
+}
+function resetQuiz(){score=0;answered.fill(false);updateScore();renderQuiz();}
+renderQuiz();updateScore();
+</script>
+</body>
+</html>
